@@ -1,0 +1,20 @@
+# Environment & Secrets
+.env
+*.env.local
+
+# Backend (Java / Maven / H2 Data / IDEs)
+backend/target/
+backend/data/
+backend/.idea/
+*.iml
+.idea/
+.vscode/
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/dist/
+
+# OS / Logs
+.DS_Store
+Thumbs.db
+*.log
