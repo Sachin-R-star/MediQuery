@@ -372,28 +372,49 @@ export default function PatientPortal({ overview }) {
             </button>
           </form>
 
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-            <span className="muted" style={{ fontSize: '0.78rem' }}>Try sample tokens:</span>
-            {['A-002', 'A-003', 'B-001', 'C-001'].map((sample) => (
-              <button
-                key={sample}
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={async () => {
-                  setTrackQuery(sample);
-                  setTrackError('');
-                  try {
-                    const res = await api.trackToken(sample);
-                    setTrackedToken(res);
-                  } catch (err) {
-                    setTrackError(err.message);
-                  }
-                }}
-              >
-                {sample}
-              </button>
-            ))}
-          </div>
+          {(() => {
+            const liveTokens = Array.from(
+              new Set(
+                doctors.flatMap((d) => [
+                  ...(d.currentTokenNumber ? [d.currentTokenNumber] : []),
+                  ...(d.nextTokens || []).map((t) => t.tokenNumber),
+                ])
+              )
+            ).slice(0, 6);
+
+            if (!liveTokens.length) {
+              return (
+                <div className="muted" style={{ fontSize: '0.8rem', marginBottom: 14 }}>
+                  No active tokens in today&apos;s queue yet — book one on the left to test live tracking!
+                </div>
+              );
+            }
+
+            return (
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14, alignItems: 'center' }}>
+                <span className="muted" style={{ fontSize: '0.78rem' }}>Live tokens today:</span>
+                {liveTokens.map((sample) => (
+                  <button
+                    key={sample}
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={async () => {
+                      setTrackQuery(sample);
+                      setTrackError('');
+                      try {
+                        const res = await api.trackToken(sample);
+                        setTrackedToken(res);
+                      } catch (err) {
+                        setTrackError(err.message);
+                      }
+                    }}
+                  >
+                    {sample}
+                  </button>
+                ))}
+              </div>
+            );
+          })()}
 
           {trackError && <div className="alert alert-error">{trackError}</div>}
 

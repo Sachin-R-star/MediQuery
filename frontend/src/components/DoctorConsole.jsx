@@ -196,7 +196,7 @@ export default function DoctorConsole({ overview, auth, onAuthChange }) {
       {error && <div className="alert alert-error">{error}</div>}
       {notice && <div className="alert alert-success">{notice}</div>}
 
-      <div className="grid-2" style={{ gridTemplateColumns: '1fr 1.7fr' }}>
+      <div className="grid-split">
         {/* Doctor Queue List */}
         <section className="card">
           <div className="card-header">
@@ -331,15 +331,7 @@ export default function DoctorConsole({ overview, auth, onAuthChange }) {
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {medicines.map((med, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: '1.5fr 0.9fr 0.9fr 0.9fr 1.2fr auto',
-                        gap: 6,
-                        alignItems: 'center',
-                      }}
-                    >
+                    <div key={idx} className="med-row-grid">
                       <input
                         className="input"
                         placeholder="Medicine (e.g. Paracetamol)"

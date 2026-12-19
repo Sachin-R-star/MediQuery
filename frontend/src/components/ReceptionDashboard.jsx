@@ -244,7 +244,7 @@ export default function ReceptionDashboard({ overview, auth, onAuthChange }) {
       </div>
 
       {/* Register Walk-In + Unified Queue Table */}
-      <div className="grid-2" style={{ gridTemplateColumns: '1fr 1.65fr' }}>
+      <div className="grid-split">
         <section className="card">
           <div className="card-header">
             <h2 className="card-title">
