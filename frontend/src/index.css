@@ -458,3 +458,64 @@ tr:last-child td {
   font-weight: 800;
   letter-spacing: -0.03em;
 }
+
+.warmup-banner {
+  background: #fffbeb;
+  border-bottom: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.warmup-banner-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.warmup-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.warmup-subtext {
+  font-size: 0.8rem;
+  color: #b45309;
+  margin-top: 2px;
+}
+
+.warmup-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.warmup-close {
+  border: none;
+  background: transparent;
+  color: #92400e;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.warmup-close:hover {
+  background: #fef3c7;
+}
+
+.spin-icon {
+  flex-shrink: 0;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
