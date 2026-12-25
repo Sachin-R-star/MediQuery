@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { getDoctorAvatar } from '../utils/doctorAvatars';
 import StaffAuthCard from './StaffAuthCard';
 
 const STATUS_BADGE = {
@@ -205,10 +206,13 @@ export default function ReceptionDashboard({ overview, auth, onAuthChange }) {
         {doctors.map((doc) => (
           <div key={doc.id} className="card">
             <div className="card-header" style={{ marginBottom: 10 }}>
-              <div>
-                <div style={{ fontWeight: 700 }}>{doc.name}</div>
-                <div className="muted" style={{ fontSize: '0.8rem' }}>
-                  {doc.roomNumber} • {doc.specialization}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <img src={getDoctorAvatar(doc)} alt={doc.name} className="doc-avatar-sm" />
+                <div>
+                  <div style={{ fontWeight: 700 }}>{doc.name}</div>
+                  <div className="muted" style={{ fontSize: '0.8rem' }}>
+                    {doc.roomNumber} • {doc.specialization}
+                  </div>
                 </div>
               </div>
               <button

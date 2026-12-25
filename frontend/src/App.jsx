@@ -147,6 +147,17 @@ export default function App() {
           <DoctorConsole overview={overview} auth={auth} onAuthChange={handleAuthChange} />
         )}
       </main>
+
+      <footer className="app-footer">
+        <div className="app-footer-inner">
+          <div>
+            <strong>{overview?.clinicName || 'MediQueue Care Clinic'}</strong>
+            {overview?.clinicAddress ? ` • ${overview.clinicAddress}` : ''}
+            {overview?.clinicPhone ? ` • ${overview.clinicPhone}` : ''}
+          </div>
+          <div>Java Spring Boot + React • Live Token &amp; Digital Prescription System</div>
+        </div>
+      </footer>
     </div>
   );
 }

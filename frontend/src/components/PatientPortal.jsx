@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import {
   CalendarCheck,
+  CheckCircle2,
   Clock,
   FileDown,
   Search,
+  Sparkles,
   Stethoscope,
   Ticket,
   UserCheck,
   XCircle,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { getDoctorAvatar } from '../utils/doctorAvatars';
 
 const STATUS_BADGE = {
   WAITING: 'badge-amber',
@@ -147,8 +150,61 @@ export default function PatientPortal({ overview }) {
     }
   };
 
+  const availableDoctorsCount = doctors.filter((d) => d.available).length;
+  const totalWaitingCount = doctors.reduce((acc, d) => acc + (d.waitingCount || 0), 0);
+  const avgClinicWait = doctors.length
+    ? Math.round(doctors.reduce((acc, d) => acc + (d.estimatedNewWaitMinutes || 0), 0) / doctors.length)
+    : 0;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {/* Hero Banner */}
+      <section className="hero-card">
+        <div>
+          <div className="hero-eyebrow">
+            <Sparkles size={14} /> Smart Local Clinic Queue • Zero Waiting Hassle
+          </div>
+          <h2 className="hero-title">
+            Book Your OPD Token from Home &amp; Track Your Turn Live
+          </h2>
+          <p className="hero-subtitle">
+            See real-time doctor availability, exact patients ahead, and estimated wait time — and download your digital prescription PDF right after consultation.
+          </p>
+
+          <div className="hero-metrics">
+            <div className="hero-metric-pill">
+              <strong>{availableDoctorsCount} / {doctors.length || 3}</strong>
+              <span>Doctors Available</span>
+            </div>
+            <div className="hero-metric-pill">
+              <strong>{totalWaitingCount}</strong>
+              <span>Patients in Queue</span>
+            </div>
+            <div className="hero-metric-pill">
+              <strong>~{avgClinicWait} min</strong>
+              <span>Avg. Est. Wait</span>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <a href="#book-section" className="btn btn-primary" style={{ textDecoration: 'none' }}>
+              <Ticket size={17} /> Book Online Token
+            </a>
+            <a href="#track-section" className="btn btn-secondary" style={{ textDecoration: 'none' }}>
+              <Search size={17} /> Track Live Position
+            </a>
+          </div>
+        </div>
+
+        <div className="hero-img-wrap">
+          <img
+            src="/images/hero-clinic.svg"
+            alt="MediQueue live digital clinic token and prescription flow"
+            className="hero-img"
+          />
+        </div>
+      </section>
+
       {/* Live Doctors Snapshot */}
       <section>
         <div className="card-header" style={{ marginBottom: 12 }}>
@@ -157,67 +213,86 @@ export default function PatientPortal({ overview }) {
               <Stethoscope size={19} color="#0f766e" /> Available Doctors & Live Wait Times
             </h2>
             <p className="muted" style={{ margin: '2px 0 0' }}>
-              Book from home and arrive right before your turn — zero clinic waiting room guesswork.
+              Click any doctor card to pre-select them for instant online booking.
             </p>
           </div>
         </div>
         <div className="grid-3">
-          {doctors.map((doc) => (
-            <div
-              key={doc.id}
-              className="card"
-              style={{
-                borderColor:
-                  String(doc.id) === String(form.doctorId) ? '#0f766e' : 'var(--border)',
-                cursor: 'pointer',
-              }}
-              onClick={() => setForm((prev) => ({ ...prev, doctorId: String(doc.id) }))}
-            >
-              <div className="card-header" style={{ marginBottom: 8 }}>
-                <span className="badge badge-teal">{doc.roomNumber}</span>
-                <span className={`badge ${doc.available ? 'badge-green' : 'badge-red'}`}>
-                  {doc.available ? 'Available' : 'On Break'}
-                </span>
-              </div>
-              <h3 style={{ margin: '0 0 2px', fontSize: '1.05rem' }}>{doc.name}</h3>
-              <p className="muted" style={{ margin: '0 0 12px', fontSize: '0.84rem' }}>
-                {doc.specialization} • {doc.qualification}
-              </p>
-
+          {doctors.map((doc) => {
+            const isSelected = String(doc.id) === String(form.doctorId);
+            return (
               <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3, 1fr)',
-                  gap: 8,
-                  padding: '10px 12px',
-                  background: 'var(--surface-muted)',
-                  borderRadius: 10,
-                  textAlign: 'center',
-                }}
+                key={doc.id}
+                className={`card doc-card ${isSelected ? 'selected' : ''}`}
+                style={{ cursor: 'pointer' }}
+                onClick={() => setForm((prev) => ({ ...prev, doctorId: String(doc.id) }))}
               >
-                <div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Serving</div>
-                  <div style={{ fontWeight: 800, color: 'var(--teal)' }}>
-                    {doc.currentTokenNumber || '—'}
+                <div className="card-header" style={{ marginBottom: 12 }}>
+                  <span className="badge badge-teal">{doc.roomNumber}</span>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    {isSelected && (
+                      <span className="badge badge-teal">
+                        <CheckCircle2 size={12} /> Selected
+                      </span>
+                    )}
+                    <span className={`badge ${doc.available ? 'badge-green' : 'badge-red'}`}>
+                      {doc.available ? 'Available' : 'On Break'}
+                    </span>
                   </div>
                 </div>
-                <div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>In Queue</div>
-                  <div style={{ fontWeight: 800 }}>{doc.waitingCount}</div>
+
+                <div className="doc-profile-row">
+                  <img
+                    src={getDoctorAvatar(doc)}
+                    alt={doc.name}
+                    className="doc-avatar"
+                  />
+                  <div>
+                    <h3 style={{ margin: '0 0 2px', fontSize: '1.04rem' }}>{doc.name}</h3>
+                    <p className="muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+                      {doc.specialization}
+                    </p>
+                    <p className="muted" style={{ margin: 0, fontSize: '0.75rem' }}>
+                      {doc.qualification}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Est. Wait</div>
-                  <div style={{ fontWeight: 800 }}>~{doc.estimatedNewWaitMinutes}m</div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    gap: 8,
+                    padding: '10px 12px',
+                    background: 'var(--surface-muted)',
+                    borderRadius: 10,
+                    textAlign: 'center',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Serving</div>
+                    <div style={{ fontWeight: 800, color: 'var(--teal)' }}>
+                      {doc.currentTokenNumber || '—'}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>In Queue</div>
+                    <div style={{ fontWeight: 800 }}>{doc.waitingCount}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Est. Wait</div>
+                    <div style={{ fontWeight: 800 }}>~{doc.estimatedNewWaitMinutes}m</div>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
       <div className="grid-2">
         {/* Book Online Token */}
-        <section className="card">
+        <section id="book-section" className="card">
           <div className="card-header">
             <h2 className="card-title">
               <Ticket size={19} color="#0f766e" /> Book Online Token
@@ -344,7 +419,7 @@ export default function PatientPortal({ overview }) {
         </section>
 
         {/* Live Token Tracker */}
-        <section className="card">
+        <section id="track-section" className="card">
           <div className="card-header">
             <h2 className="card-title">
               <Clock size={19} color="#0f766e" /> Live Token Position & Rx Download
@@ -490,17 +565,19 @@ export default function PatientPortal({ overview }) {
               </div>
             </div>
           ) : (
-            <div
-              style={{
-                padding: 28,
-                textAlign: 'center',
-                background: 'var(--surface-muted)',
-                borderRadius: 12,
-                color: 'var(--text-muted)',
-              }}
-            >
-              Enter your token number (like <strong>A-002</strong>) or phone number to see live queue position,
-              estimated wait time, and download your digital prescription PDF after consultation.
+            <div className="tracker-empty-box">
+              <img
+                src="/images/rx-illustration.svg"
+                alt="Digital prescription and live token tracker"
+                style={{ width: 170, height: 'auto', marginBottom: 10 }}
+              />
+              <div style={{ fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>
+                Track Your Live Queue Turn &amp; Rx PDF
+              </div>
+              <div style={{ fontSize: '0.86rem' }}>
+                Enter your token number (like <strong>A-001</strong>) or mobile number to see live queue position,
+                estimated wait time, and download your digital prescription PDF after consultation.
+              </div>
             </div>
           )}
         </section>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Monitor, Volume2 } from 'lucide-react';
+import { getDoctorAvatar } from '../utils/doctorAvatars';
 
 export default function WaitingBoard({ overview }) {
   const doctors = overview?.doctors || [];
@@ -35,8 +36,13 @@ export default function WaitingBoard({ overview }) {
               </span>
             </div>
 
-            <h3 style={{ margin: '10px 0 2px', fontSize: '1.15rem' }}>{doc.name}</h3>
-            <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.85rem' }}>{doc.specialization}</p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
+              <img src={getDoctorAvatar(doc)} alt={doc.name} className="doc-avatar-sm" />
+              <div>
+                <h3 style={{ margin: '0 0 2px', fontSize: '1.12rem' }}>{doc.name}</h3>
+                <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.84rem' }}>{doc.specialization}</p>
+              </div>
+            </div>
 
             <div className="board-serving">
               <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.9 }}>
